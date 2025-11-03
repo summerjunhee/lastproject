@@ -82,22 +82,56 @@ WSGI_APPLICATION = 'config.wsgi.application'
 # https://docs.djangoproject.com/en/4.2/ref/settings/#databases
 
 DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.mysql',
-        'NAME': os.getenv('DB_NAME'),
-        'USER': os.getenv('DB_USER'),
-        'PASSWORD': os.getenv('DB_PASSWORD'),
-        'HOST': os.getenv('DB_HOST'),
-        'PORT': os.getenv('DB_PORT'),
-        'CONN_MAX_AGE': 60,
-        'OPTIONS': {
-            'charset': 'utf8mb4',
-        }
-    }
+    "default": {
+        "ENGINE": "django.db.backends.mysql",
+        "NAME": os.getenv("DB_NAME"),
+        "USER": os.getenv("DB_USER"),
+        "PASSWORD": os.getenv("DB_PASSWORD"),
+        "HOST": os.getenv("DB_HOST"),
+        "PORT": os.getenv("DB_PORT"),
+        "CONN_MAX_AGE": 60,
+        "OPTIONS": {"charset": "utf8mb4"},
+    },
+
+    "replica": {
+        "ENGINE": "django.db.backends.mysql",
+        "NAME": os.getenv("DB_NAME"),
+        "USER": os.getenv("DB_USER"),
+        "PASSWORD": os.getenv("DB_PASSWORD"),
+        "HOST": os.getenv("DB_REPLICA_HOST"), 
+        "PORT": os.getenv("DB_PORT"),
+        "CONN_MAX_AGE": 60,
+        "OPTIONS": {"charset": "utf8mb4"},
+    },
 }
 
 
-#DATABASE_ROUTERS = ['config.db_routers.MasterSlaveRouter']
+DATABASE_ROUTERS = ['config.db_routers.MasterSlaveRouter']
+
+
+
+# Redis 캐시 설정
+CACHES = {
+    "default": {
+        "BACKEND": "django_redis.cache.RedisCache",
+        # .env에서 REDIS_HOST에 포트가 이미 포함되어 있으므로 그대로 사용
+        "LOCATION": f"redis://{os.getenv('REDIS_HOST')}:{os.getenv('REDIS_PORT', 6379)}/{os.getenv('REDIS_DB', 0)}",
+        "OPTIONS": {
+            "CLIENT_CLASS": "django_redis.client.DefaultClient",
+        },
+    }
+}
+
+# 세션을 Redis에 저장
+SESSION_ENGINE = "django.contrib.sessions.backends.cache"
+SESSION_CACHE_ALIAS = "default"
+
+# 세션 갱신 및 만료시간
+SESSION_SAVE_EVERY_REQUEST = True          # 요청마다 세션 갱신
+SESSION_EXPIRE_AT_BROWSER_CLOSE = False    # 브라우저 닫아도 유지
+SESSION_COOKIE_AGE = 300                   # 5분(초 단위)
+
+
 
 
 # Password validation
@@ -132,7 +166,12 @@ USE_TZ = False
 # https://docs.djangoproject.com/en/4.2/howto/static-files/
 
 STATIC_URL = '/static/'
-STATIC_ROOT = os.path.join(BASE_DIR, 'static')
+
+STATICFILES_DIRS = [
+    os.path.join(BASE_DIR, 'static'),  # 프로젝트 루트에 있는 static 폴더
+]
+
+STATIC_ROOT = os.path.join(BASE_DIR, 'staticfiles')
 
 MEDIA_URL = '/media/'
 MEDIA_ROOT = os.path.join(BASE_DIR, 'media')

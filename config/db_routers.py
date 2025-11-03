@@ -9,8 +9,8 @@ def is_host_up(host, port=3306, timeout=2):
         return False
 
 class MasterSlaveRouter:
-    MASTER_HOST = '10.10.40.100'    # default DB의 IP
-    REPLICA_HOST = '10.10.40.150'   # replica DB의 IP
+    MASTER_HOST = 'eks-rds.cjk6a0asc67f.ap-northeast-2.rds.amazonaws.com'    # default DB의 IP
+    REPLICA_HOST = 'eks-rds-replica.cjk6a0asc67f.ap-northeast-2.rds.amazonaws.com'   # replica DB의 IP
 
     def db_for_read(self, model, **hints):
         if is_host_up(self.REPLICA_HOST):

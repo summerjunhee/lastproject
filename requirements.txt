@@ -1,0 +1,6 @@
+Django
+dotenv
+pillow
+django-grappelli
+mysqlclient
+django-redis
